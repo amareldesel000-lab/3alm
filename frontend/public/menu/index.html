@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#661222">
+<title>مطعم وكافيه النخيل — المنيو</title>
+<style>
+  :root{
+    --burgundy:#661222;
+    --burgundy-soft:#7a1b2e;
+    --burgundy-dark:#4a0c18;
+    --cream:#fdf6ec;
+    --page:#f8f0e5;
+    --card:#fffdf7;
+    --pink:#f5e4dc;
+    --line:#eadfcf;
+    --ink:#2a1218;
+    --muted:#8a6f6f;
+    --radius:16px;
+    --shadow:0 6px 24px rgba(102,18,34,.08);
+    --bar-h:118px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif;
+    background:var(--page);color:var(--ink);font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  svg{display:block;max-width:100%}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(165deg,var(--burgundy-dark),var(--burgundy) 55%,var(--burgundy-soft));
+    color:var(--cream);text-align:center;padding:26px 18px 24px;
+    border-radius:0 0 22px 22px;box-shadow:var(--shadow);
+  }
+  .logo{display:flex;justify-content:center;margin-bottom:12px}
+  .hero h1{font-size:26px;font-weight:800;letter-spacing:.2px}
+  .tagline{
+    display:inline-block;margin-top:12px;font-size:13.5px;font-weight:700;
+    background:rgba(253,246,236,.12);color:#f4dfc4;
+    border:1.5px solid rgba(244,223,196,.35);
+    padding:6px 15px;border-radius:999px;
+  }
+  .meta{margin-top:11px;font-size:12.5px;color:#e3c9b8;opacity:.92}
+
+  /* ---------- sticky bar ---------- */
+  .sticky{
+    position:sticky;top:0;z-index:20;background:rgba(248,240,229,.97);
+    border-bottom:1.5px solid var(--line);padding:7px 0 5px;backdrop-filter:blur(6px);
+  }
+  .search-wrap{padding:0 14px 7px}
+  .search{
+    width:100%;font:inherit;font-size:15px;color:var(--ink);
+    background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+    padding:10px 40px 10px 14px;outline:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6f6f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-size:18px 18px;background-position:left 13px center;
+  }
+  .search:focus{border-color:var(--burgundy)}
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:0 14px 4px;scrollbar-width:none}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{
+    flex:0 0 auto;font:inherit;padding:6px 13px;border-radius:999px;
+    background:var(--card);border:1.5px solid var(--line);
+    font-weight:700;font-size:13px;color:var(--burgundy);cursor:pointer;
+  }
+  .cat .en{display:block;font-size:9.5px;letter-spacing:.08em;opacity:.55;font-weight:600;margin-top:1px}
+  .cat[aria-selected="true"]{background:var(--burgundy);border-color:var(--burgundy);color:var(--cream)}
+  .cat[aria-selected="true"] .en{opacity:.72}
+
+  /* ---------- list ---------- */
+  main{padding:14px 14px 4px;max-width:760px;margin:0 auto}
+  .cat-block{margin-bottom:20px;scroll-margin-top:calc(var(--bar-h) + 10px)}
+  .cat-block h2{
+    font-size:16px;font-weight:800;color:var(--burgundy);
+    display:flex;align-items:center;gap:9px;margin:0 2px 8px;
+  }
+  .cat-block h2 .n{font-size:11px;font-weight:700;color:var(--muted);background:var(--pink);border-radius:999px;padding:2px 9px}
+  .list-rows{background:var(--card);border:1.5px solid var(--line);border-radius:15px;overflow:hidden}
+  .list-row{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:11px 14px;border-bottom:1px solid #f5ecdd;font-size:13.5px;
+  }
+  .list-row:last-child{border-bottom:0}
+  .left{display:flex;align-items:center;gap:9px;min-width:0}
+  .emoji{font-size:18px;line-height:1}
+  .nm{min-width:0}
+  .nm b{font-weight:700;font-size:14.5px}
+  .nm .sub{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+  .price{display:flex;flex-direction:column;align-items:flex-start;flex:0 0 auto}
+  .price b{font-weight:800;color:var(--burgundy);font-variant-numeric:tabular-nums;font-size:15px}
+  .price .alt{font-size:11px;color:var(--muted);font-weight:600}
+  .cur{font-size:10.5px;font-weight:600;color:var(--muted);margin-inline-start:2px}
+
+  .empty{
+    display:none;text-align:center;color:var(--muted);padding:34px 16px;font-size:14px;
+    background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);
+  }
+  .empty.on{display:block}
+
+  footer{
+    margin-top:12px;padding:18px 16px 26px;text-align:center;
+    border-top:1.5px solid var(--line);background:var(--card);
+  }
+  .foot-line{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .foot-line a{color:var(--burgundy);text-decoration:none;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .demo-note{margin-top:14px;font-size:11px;color:#b3a49b}
+
+  @media (min-width:720px){
+    .hero{padding:34px 20px 30px}
+    .hero h1{font-size:32px}
+    main{padding:20px 20px 4px}
+    .list-row{padding:12px 18px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="logo">
+    <svg width="58" height="58" viewBox="0 0 64 64" role="img" aria-label="شعار مطعم وكافيه النخيل">
+      <circle cx="32" cy="32" r="30" fill="none" stroke="#f4dfc4" stroke-width="2"/>
+      <path d="M32 50V28" stroke="#f4dfc4" stroke-width="3" stroke-linecap="round"/>
+      <path d="M32 29C25 26 20 20 18 13" stroke="#f4dfc4" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M32 29C39 26 44 20 46 13" stroke="#f4dfc4" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M32 29C32 22 32 17 32 11" stroke="#f4dfc4" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M32 31C27 31 22 33 18 36" stroke="#f4dfc4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M32 31C37 31 42 33 46 36" stroke="#f4dfc4" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <h1>مطعم وكافيه النخيل</h1>
+  <p class="tagline">امسح الكود وشوف المنيو</p>
+  <p class="meta">سوهاج · يومياً من 11 ص لـ 2 بعد منتصف الليل</p>
+</header>
+
+<div class="sticky" id="bar">
+  <div class="search-wrap">
+    <input class="search" id="q" type="search" inputmode="search" autocomplete="off"
+           placeholder="دور على صنف…" aria-label="بحث في المنيو">
+  </div>
+  <nav class="cats" id="tabs" aria-label="أقسام المنيو">
+    <button class="cat" type="button" data-target="grill" aria-selected="true">المشويات<span class="en">GRILL · 5</span></button>
+    <button class="cat" type="button" data-target="tagine" aria-selected="false">الطواجن والأكلات<span class="en">TAGINES · 5</span></button>
+    <button class="cat" type="button" data-target="starters" aria-selected="false">المقبلات<span class="en">STARTERS · 5</span></button>
+    <button class="cat" type="button" data-target="drinks" aria-selected="false">المشروبات<span class="en">DRINKS · 4</span></button>
+    <button class="cat" type="button" data-target="cafe" aria-selected="false">الكافيه والحلويات<span class="en">CAFE · 5</span></button>
+  </nav>
+</div>
+
+<main id="menu">
+
+  <section class="cat-block" id="grill">
+    <h2>المشويات <span class="n">5 أصناف</span></h2>
+    <div class="list-rows">
+      <div class="list-row"><span class="left"><span class="emoji">🍢</span><span class="nm"><b>كباب لحم</b><span class="sub">لحم بلدي على الفحم، ومعاه طماطم وبصل مشوي</span></span></span><span class="price"><b>320<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍢</span><span class="nm"><b>كفتة مشوية</b><span class="sub">متتبلة بالبقدونس والبصل</span></span></span><span class="price"><b>260<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍗</span><span class="nm"><b>نص فرخة مشوية</b></span></span><span class="price"><b>240<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍖</span><span class="nm"><b>ريش ضاني</b></span></span><span class="price"><b>380<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍗</span><span class="nm"><b>حمام محشي</b><span class="sub">محشي أرز بالكبد والقوانص</span></span></span><span class="price"><b>220<span class="cur">ج.م</span></b></span></div>
+    </div>
+  </section>
+
+  <section class="cat-block" id="tagine">
+    <h2>الطواجن والأكلات <span class="n">5 أصناف</span></h2>
+    <div class="list-rows">
+      <div class="list-row"><span class="left"><span class="emoji">🍲</span><span class="nm"><b>طاجن بامية باللحمة</b></span></span><span class="price"><b>210<span class="cur">ج.م</span></b><span class="alt">عائلي 380</span></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍲</span><span class="nm"><b>طاجن بطاطس بالفراخ</b></span></span><span class="price"><b>160<span class="cur">ج.م</span></b><span class="alt">عائلي 300</span></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍆</span><span class="nm"><b>طاجن مسقعة</b><span class="sub">باذنجان وفلفل وطماطم، من غير لحمة</span></span></span><span class="price"><b>120<span class="cur">ج.م</span></b><span class="alt">عائلي 220</span></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍝</span><span class="nm"><b>مكرونة بشاميل</b></span></span><span class="price"><b>120<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍚</span><span class="nm"><b>كشري</b><span class="sub">عدس وأرز ومكرونة، وعليه شطة لو تحب</span></span></span><span class="price"><b>65<span class="cur">ج.م</span></b></span></div>
+    </div>
+  </section>
+
+  <section class="cat-block" id="starters">
+    <h2>المقبلات <span class="n">5 أصناف</span></h2>
+    <div class="list-rows">
+      <div class="list-row"><span class="left"><span class="emoji">🥣</span><span class="nm"><b>طحينة</b></span></span><span class="price"><b>30<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍆</span><span class="nm"><b>بابا غنوج</b><span class="sub">باذنجان مشوي على الفحم بالطحينة</span></span></span><span class="price"><b>35<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🥗</span><span class="nm"><b>سلطة بلدي</b></span></span><span class="price"><b>25<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🥣</span><span class="nm"><b>شوربة عدس</b></span></span><span class="price"><b>40<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍃</span><span class="nm"><b>محشي ورق عنب</b><span class="sub">10 قطع</span></span></span><span class="price"><b>90<span class="cur">ج.م</span></b></span></div>
+    </div>
+  </section>
+
+  <section class="cat-block" id="drinks">
+    <h2>المشروبات <span class="n">4 أصناف</span></h2>
+    <div class="list-rows">
+      <div class="list-row"><span class="left"><span class="emoji">🥭</span><span class="nm"><b>عصير مانجو</b></span></span><span class="price"><b>45<span class="cur">ج.م</span></b><span class="alt">الكان 60</span></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍊</span><span class="nm"><b>عصير برتقال فريش</b></span></span><span class="price"><b>35<span class="cur">ج.م</span></b><span class="alt">الكان 50</span></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍋</span><span class="nm"><b>ليمون بالنعناع</b></span></span><span class="price"><b>30<span class="cur">ج.م</span></b><span class="alt">الكان 45</span></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">💧</span><span class="nm"><b>مياه معدنية</b></span></span><span class="price"><b>10<span class="cur">ج.م</span></b></span></div>
+    </div>
+  </section>
+
+  <section class="cat-block" id="cafe">
+    <h2>الكافيه والحلويات <span class="n">5 أصناف</span></h2>
+    <div class="list-rows">
+      <div class="list-row"><span class="left"><span class="emoji">☕</span><span class="nm"><b>قهوة تركي</b></span></span><span class="price"><b>35<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">☕</span><span class="nm"><b>كابتشينو</b><span class="sub">حليب مبخّر ووش رغوة، وممكن تزوّد كراميل</span></span></span><span class="price"><b>70<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🧊</span><span class="nm"><b>آيس لاتيه</b></span></span><span class="price"><b>75<span class="cur">ج.م</span></b><span class="alt">الكان 95</span></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍰</span><span class="nm"><b>تشيز كيك لوتس</b><span class="sub">قطعة</span></span></span><span class="price"><b>75<span class="cur">ج.م</span></b></span></div>
+      <div class="list-row"><span class="left"><span class="emoji">🍮</span><span class="nm"><b>أم علي</b><span class="sub">باللبن والمكسرات، تتقدم سخنة</span></span></span><span class="price"><b>60<span class="cur">ج.م</span></b></span></div>
+    </div>
+  </section>
+
+  <p class="empty" id="empty">مفيش صنف بالاسم ده. جرّب كلمة تانية.</p>
+</main>
+
+<footer>
+  <p class="foot-line">المنيو بيتحدّث من غير ما تطبع منيو جديد — كلم <a href="tel:01030594939">0103 059 4939</a></p>
+  <p class="demo-note">نسخة تجريبية — الأسماء والأسعار للعرض</p>
+</footer>
+
+<script>
+(function(){
+  var bar=document.getElementById('bar');
+  var tabs=[].slice.call(document.querySelectorAll('.cat'));
+  var sections=tabs.map(function(t){return document.getElementById(t.dataset.target);});
+  var input=document.getElementById('q');
+  var empty=document.getElementById('empty');
+  var items=[].slice.call(document.querySelectorAll('.list-row'));
+
+  function setBarHeight(){document.documentElement.style.setProperty('--bar-h',bar.offsetHeight+'px');}
+  setBarHeight();
+  window.addEventListener('resize',setBarHeight);
+  window.addEventListener('load',setBarHeight);
+
+  function setActive(id){tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.target===id?'true':'false');});}
+
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      var sec=document.getElementById(t.dataset.target);
+      if(!sec)return;
+      setActive(t.dataset.target);
+      lockUntil=Date.now()+1200;
+      sec.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+
+  var lockUntil=0;
+  function syncActive(){
+    if(Date.now()<lockUntil) return;
+    var top=bar.getBoundingClientRect().bottom+12,cur=sections[0];
+    var atBottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-6;
+    if(atBottom){ cur=sections[sections.length-1]; }
+    else{
+      for(var i=0;i<sections.length;i++){ if(sections[i].getBoundingClientRect().top<=top) cur=sections[i]; }
+    }
+    if(cur) setActive(cur.id);
+  }
+  var ticking=false;
+  window.addEventListener('scroll',function(){
+    if(ticking)return; ticking=true;
+    requestAnimationFrame(function(){syncActive();ticking=false;});
+  },{passive:true});
+
+  function norm(s){
+    return (s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+      .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+      .replace(/\s+/g,' ').trim().toLowerCase();
+  }
+
+  function applyFilter(){
+    var q=norm(input.value),shown=0;
+    items.forEach(function(row){
+      var nm=row.querySelector('.nm'),hay=norm(nm?nm.textContent:'');
+      var match=!q||hay.indexOf(q)!==-1;
+      row.style.display=match?'':'none';
+      if(match)shown++;
+    });
+    document.querySelectorAll('.cat-block').forEach(function(sec){
+      var any=[].some.call(sec.querySelectorAll('.list-row'),function(r){return r.style.display!=='none';});
+      sec.style.display=any?'':'none';
+    });
+    empty.classList.toggle('on',shown===0);
+  }
+  input.addEventListener('input',applyFilter);
+  input.addEventListener('search',applyFilter);
+  applyFilter();
+})();
+</script>
+</body>
+</html>

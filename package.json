@@ -1,0 +1,46 @@
+{
+  "name": "3alm-elshabab",
+  "version": "3.7.2",
+  "private": true,
+  "description": "منصة حجز ملاعب سوهاج: خادم Node.js بلا حزم + واجهة React. الدفع بالبطاقة عبر Paymob. (Node.js 22+)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm install --no-audit --no-fund && npm --prefix frontend install --include=dev --no-audit --no-fund && npm --prefix frontend run build",
+    "start": "node --no-warnings server/server.js",
+    "test": "node --no-warnings tests/api.test.js",
+    "test:payments": "node --no-warnings tests/payments.test.js",
+    "test:manual": "node --no-warnings tests/manual.test.js",
+    "test:trust": "node --no-warnings tests/trust.test.js",
+    "test:qr": "node --no-warnings tests/qr.test.js",
+    "test:all": "npm test && npm run test:payments && npm run test:manual && npm run test:trust && npm run test:qr && npm run test:email && npm run test:google && npm run test:admin && npm run test:admindelete && npm run test:pagination && npm run test:suggest && npm run test:notify && npm run test:push && npm run test:chat && npm run test:layout && npm run test:pwa && npm run test:community && npm run test:plans && npm run test:paymob && npm run test:otp && npm run test:storage && npm run test:final && npm run test:review371",
+    "test:email": "node --no-warnings tests/email.test.js",
+    "test:google": "node --no-warnings tests/google.test.js",
+    "test:admin": "node --no-warnings tests/adminemail.test.js",
+    "test:admindelete": "node --no-warnings tests/admindelete.test.js",
+    "test:pagination": "node --no-warnings tests/pagination.test.js",
+    "test:suggest": "node --no-warnings tests/suggest.test.js",
+    "test:notify": "node --no-warnings tests/notify.test.js",
+    "test:push": "node --no-warnings tests/push.test.js",
+    "test:chat": "node --no-warnings tests/chat.test.js",
+    "test:layout": "node --no-warnings tests/layout.test.js",
+    "test:pwa": "node --no-warnings tests/pwa.test.js",
+    "test:community": "node --no-warnings tests/community-schema.test.js && node --no-warnings tests/community-players.test.js && node --no-warnings tests/community-teams.test.js && node --no-warnings tests/community-finder.test.js && node --no-warnings tests/community-challenges.test.js && node --no-warnings tests/community-matches.test.js && node --no-warnings tests/community-messaging.test.js && node --no-warnings tests/community-notify.test.js && node --no-warnings tests/community-prefs.test.js && node --no-warnings tests/community-jobs.test.js && node --no-warnings tests/community-reviews.test.js && node --no-warnings tests/owner-stats.test.js && node --no-warnings tests/admin-community.test.js && node --no-warnings tests/offline.test.js",
+    "import:old": "node --no-warnings scripts/import-sqlite.js",
+    "test:plans": "node --no-warnings tests/plans.test.js",
+    "test:storage": "node --no-warnings tests/mysql-storage.js",
+    "test:final": "node --no-warnings tests/finalization.test.js && node --no-warnings tests/review-3.5.0.test.js",
+    "test:paymob": "node --no-warnings tests/paymob-only.test.js && node --no-warnings tests/paymob-missing.test.js",
+    "test:otp": "node --no-warnings tests/login-otp.test.js",
+    "test:review371": "node --no-warnings tests/review-3.7.1.test.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.6",
+    "nodemailer": "^10.6.3",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}
