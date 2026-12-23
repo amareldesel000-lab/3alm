@@ -3,6 +3,10 @@
    التشغيل: node --no-warnings tests/email.test.js */
 /* اختبارات الدخول القديمة بتشتغل على مسار كلمة المرور فقط. خطوة كود البريد ليها ملف مستقل: tests/login-otp.test.js */
 process.env.OTP_REQUIRED = '0';
+/* 3.7.3: التأكيد اختياري افتراضيًا. الملف ده بيختبر مسار التأكيد المطلوب بالحرف،
+   فبنشغّله بالوضع القديم (REQUIRE_EMAIL_VERIFICATION=1). الوضع الافتراضي الجديد
+   ليه ملفه: tests/verify-optional.test.js */
+process.env.REQUIRE_EMAIL_VERIFICATION = '1';
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('./sqlite-shim');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), '3alm-email-')), PORT = 4200 + Math.floor(Math.random() * 200), B = 'http://localhost:' + PORT;

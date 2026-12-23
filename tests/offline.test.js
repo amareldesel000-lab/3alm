@@ -36,7 +36,7 @@ const R = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
     ok('عامل الخدمة بيستخدم /offline', /OFFLINE_URL\s*=\s*'\/offline'/.test(sw));
     ok('التخزين وقت التثبيت', /addEventListener\('install'[\s\S]{0,400}c\.add\(new Request\(OFFLINE_URL/.test(sw));
     ok('التنقل بيقع على الصفحة المخزّنة', /navigate'[\s\S]{0,700}caches\.open\(VERSION\)[\s\S]{0,200}c\.match\(OFFLINE_URL\)/.test(sw));
-    ok('نسخة العامل اتغيرت', /VERSION = '3alm-sw-v10'/.test(sw));
+    ok('نسخة العامل اتغيرت', /VERSION = '3alm-sw-v11'/.test(sw));
     ok('حماية /menu موجودة زي ما هي', /pathname === '\/menu'/.test(sw) && /startsWith\('\/menu\/'\)/.test(sw));
     ok('الـAPI لسه بدون كاش', /startsWith\('\/api\/'\)\) return/.test(sw));
     ok('النسخة القديمة من الكاش بتتمسح', /filter\(k => k !== VERSION\)/.test(sw));

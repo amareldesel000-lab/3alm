@@ -66,10 +66,10 @@ const PAYLOADS = {
     let r = await anon.get('/api/auth/config');
     ok('config exposes google:true and the client id', r.body.google === true && r.body.googleClientId === CID, JSON.stringify(r.body));
 
-    /* 1) حساب موجود لكن غير مؤكد: الدخول بكلمة المرور ممنوع قبل جوجل */
+    /* 1) حساب موجود لكن غير مؤكد: في 3.7.3 ده عادي — بيدخل بكلمة المرور زي أي حساب */
     r = await player.post('/api/register', { name: 'لاعب موجود', email: 'gplayer@t.com', phone: '01055550000', password: 'Passw0rdX' });
-    ok('password signup still creates an unverified account (no session)', r.status === 201 && !player.sid, r.status + ' sid=' + (player.sid || 'none'));
-    ok('password login is still refused before verification', (await new C(B).post('/api/login', { email: 'gplayer@t.com', password: 'Passw0rdX' })).status === 403);
+    ok('password signup opens a session and the account stays unverified', r.status === 201 && !!player.sid && r.body.user.emailVerified === false, r.status + ' sid=' + (player.sid || 'none'));
+    ok('password login works before verification (3.7.3 default)', (await new C(B).post('/api/login', { email: 'gplayer@t.com', password: 'Passw0rdX' })).status === 200);
 
     /* 2) جوجل يُنشئ حسابًا جديدًا ويفتح جلسة */
     const g1 = new C(B);
@@ -89,12 +89,13 @@ const PAYLOADS = {
     ok('the existing account became verified', db.prepare("SELECT email_verified AS v FROM users WHERE email='gplayer@t.com'").get().v === 1);
     ok('password login works after the google verification', (await new C(B).post('/api/login', { email: 'gplayer@t.com', password: 'Passw0rdX' })).status === 200);
 
-    /* 4) حسابات المالك: غير المؤكد يُرفض، المؤكد يدخل */
+    /* 4) حسابات المالك: الاتنين بيدخلوا في الوضع الافتراضي (التأكيد اختياري) */
     db.prepare("INSERT INTO users(name,email,phone,role,pass_hash,created_at,email_verified) VALUES('مالك','owner1@t.com','01111111111','owner','x',?,0)").run(Date.now());
     db.prepare("INSERT INTO users(name,email,phone,role,pass_hash,created_at,email_verified) VALUES('مالك مؤكد','owner2@t.com','01111111112','owner','x',?,1)").run(Date.now());
     db.prepare("INSERT INTO users(name,email,phone,role,pass_hash,created_at,email_verified,status) VALUES('موقوف','susp@t.com','01111111113','user','x',?,1,'suspended')").run(Date.now());
     r = await new C(B).post('/api/auth/google', { credential: 'good-owner-unverified' });
-    ok('an unverified owner account cannot be entered with google', r.status === 403 && /كلمة المرور/.test(r.body.error || ''), r.status + ' ' + (r.body && r.body.error));
+    ok('an unverified owner account can sign in with google when verification is optional', r.status === 200 && r.body.user.role === 'owner', r.status + ' ' + (r.body && r.body.error));
+    ok('google verifies that owner account on the way in', db.prepare("SELECT email_verified AS v FROM users WHERE email='owner1@t.com'").get().v === 1);
     r = await new C(B).post('/api/auth/google', { credential: 'good-owner-ok' });
     ok('a verified owner account can sign in with google', r.status === 200 && r.body.user.role === 'owner', r.status + ' ' + JSON.stringify(r.body).slice(0, 80));
     r = await new C(B).post('/api/auth/google', { credential: 'good-suspended' });
@@ -110,6 +111,25 @@ const PAYLOADS = {
     ok('no account was created for a rejected token', !db.prepare("SELECT 1 FROM users WHERE email IN ('attacker@t.com','evil@t.com','noverify@t.com')").get());
     db.close();
   } finally { s.srv.kill(); }
+
+  /* 6b) REQUIRE_EMAIL_VERIFICATION=1: سلوك 3.7.2 بالحرف — غير المؤكد لا يدخل بكلمة المرور ولا بجوجل */
+  {
+    const dir3 = fs.mkdtempSync(path.join(os.tmpdir(), '3alm-google-gated-'));
+    const s3 = start(PORT + 700, dir3, { GOOGLE_CLIENT_ID: CID, GOOGLE_TOKENINFO_URL: fakeUrl, REQUIRE_EMAIL_VERIFICATION: '1' });
+    const B3 = 'http://localhost:' + (PORT + 700);
+    try {
+      await waitLog(s3, /http:\/\/localhost/);
+      const g3 = new C(B3);
+      let r = await g3.post('/api/register', { name: 'مقفول', email: 'locked@t.com', phone: '01055559999', password: 'Passw0rdX' });
+      ok('with the flag on, signup asks for verification and opens no session', r.status === 201 && r.body.needsVerification === true && !g3.sid, r.status + ' sid=' + (g3.sid || 'none'));
+      ok('with the flag on, login is refused before verification', (await new C(B3).post('/api/login', { email: 'locked@t.com', password: 'Passw0rdX' })).status === 403);
+      const d3 = new DatabaseSync(path.join(dir3, 'app.db'));
+      d3.prepare("INSERT INTO users(name,email,phone,role,pass_hash,created_at,email_verified) VALUES('مالك','owner1@t.com','01111111111','owner','x',?,0)").run(Date.now());
+      d3.close();
+      r = await new C(B3).post('/api/auth/google', { credential: 'good-owner-unverified' });
+      ok('with the flag on, an unverified owner cannot be entered with google', r.status === 403 && /كلمة المرور/.test(r.body.error || ''), r.status + ' ' + (r.body && r.body.error));
+    } finally { s3.srv.kill(); }
+  }
 
   /* 6) بدون GOOGLE_CLIENT_ID: الموقع يعمل والمسار معطّل */
   const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), '3alm-google-off-'));

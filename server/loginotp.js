@@ -23,13 +23,17 @@ const TRY_WINDOW = 15 * 60 * 1000, TRY_PER_USER = 25, TRY_PER_IP = 60;     // ح
 const CHALLENGE_RE = /^[A-Za-z0-9_-]{20,80}$/;
 
 /* OTP_REQUIRED: مفعّل افتراضيًا. أي قيمة غير 0/false/off/no بتسيبه مفعّل،
-   عشان الغلطة في المتغير ما تفتحش باب الدخول بكلمة المرور لوحدها بالغلط. */
-function enabled() {
+   عشان الغلطة في المتغير ما تفتحش باب الدخول بكلمة المرور لوحدها بالغلط.
+   ولو إرسال البريد مش مضبوط أصلًا، الكود مستحيل يوصل: بنتخطّى الخطوة بدل ما نقفل الموقع
+   على الكل (3.7.3 — كانت 3.7.0 بترجّع 503 لكل محاولة دخول). */
+function enabled(mail) {
   const v = String(process.env.OTP_REQUIRED == null ? '' : process.env.OTP_REQUIRED).trim().toLowerCase();
-  return !(v === '0' || v === 'false' || v === 'off' || v === 'no');
+  if (v === '0' || v === 'false' || v === 'off' || v === 'no') return false;
+  return !!(mail && typeof mail.configured === 'function' && mail.configured());
 }
 
 module.exports = function create({ db, now, crypto, sha, mail, limited, HttpError, bad }) {
+  const on = () => enabled(mail);
   const challengeHash = c => sha('loginotp:' + c);
   const codeHash = (challenge, code) => sha('loginotp-code:' + challenge + ':' + code);
   const newCode = () => String(crypto.randomInt(0, 100000)).padStart(5, '0');
@@ -123,10 +127,12 @@ module.exports = function create({ db, now, crypto, sha, mail, limited, HttpErro
   /* سطر واحد في سجل التشغيل: أي مزوّد بريد شغّال، وهل خطوة الكود مفعّلة — الحاجتين مع بعض */
   function status() {
     const mailLine = mail.status();
-    if (!enabled()) return 'كود التحقق بالبريد متوقف (OTP_REQUIRED=0) — الدخول بكلمة المرور فقط — البريد: ' + mailLine;
-    if (!mail.configured()) return 'كود التحقق بالبريد مفعّل، لكن إرسال البريد غير مضبوط — كل محاولات الدخول هتفشل. اضبط البريد أو حط OTP_REQUIRED=0';
+    if (!on()) {
+      if (mail.configured()) return 'كود التحقق بالبريد متوقف (OTP_REQUIRED=0) — الدخول بكلمة المرور فقط — البريد: ' + mailLine;
+      return 'كود التحقق بالبريد متوقف: إرسال البريد مش مضبوط على الموقع، فالخطوة متخطّاة والدخول بكلمة المرور فقط — البريد: ' + mailLine;
+    }
     return 'كود التحقق بالبريد مفعّل (5 أرقام، ' + (TTL_MS / 60000) + ' دقائق، ' + MAX_TRIES + ' محاولات) — البريد: ' + mailLine;
   }
 
-  return { enabled, start, verify, resend, status, TTL_MS, MAX_TRIES, RESEND_WAIT_MS, MAX_SENDS };
+  return { enabled: on, start, verify, resend, status, TTL_MS, MAX_TRIES, RESEND_WAIT_MS, MAX_SENDS };
 };

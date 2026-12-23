@@ -741,4 +741,6 @@ export const EXTRA = {
   "طلبت كود جديد كتير. استنى شوية وحاول تاني": "You asked for a new code too often. Wait a little and try again",
   "طلبت الكود مرات كتيرة للمحاولة دي. سجّل الدخول من جديد.": "You requested the code too many times for this attempt. Sign in again.",
   "استنى شوية قبل ما تطلب كود جديد": "Wait a little before asking for a new code",
+  "مش لازم تأكد البريد عشان تدخل — لو حبيت تأكده، اللينك موجود في صفحة حسابك.": "You do not need to confirm your email to sign in — if you want to, the link is on your account page.",
+  "تم إنشاء حسابك وتسجيل دخولك، جارٍ التحويل...": "Your account is created and you are signed in. Redirecting...",
 };

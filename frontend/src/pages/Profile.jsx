@@ -19,6 +19,10 @@ export default function Profile() {
   const [sp] = useSearchParams();
   const [resend, setResend] = useState({ busy: false, note: '' });
   const [verifiedNow] = useState(sp.get('verified') === '1');
+  /* شريط «البريد غير مؤكد» بيظهر بس لما التأكيد مطلوب فعلًا (REQUIRE_EMAIL_VERIFICATION=1).
+     في الوضع الافتراضي (3.7.3) الدخول مش محتاج تأكيد، فمفيش داعي نزنّ على المستخدم. */
+  const [vreq, setVreq] = useState(false);
+  useEffect(() => { store.authConfig().then(c => setVreq(!!(c && c.verificationRequired))).catch(() => {}); }, []); // eslint-disable-line
   useEffect(() => () => clearTimeout(timer.current), []);
   async function sendVerify() {
     setResend({ busy: true, note: '' });
@@ -51,7 +55,7 @@ export default function Profile() {
     <div className="page-wrap mid">
       <p className="section-label">Account</p><h1 className="section-title" style={{ fontSize: '2rem', marginBottom: '20px' }}>{t('حسابي')}</h1>
       {verifiedNow && <div className="form-msg show ok" role="status" style={{ marginBottom: '16px' }}>{t('تم تأكيد بريدك الإلكتروني بنجاح.')}</div>}
-      {u.emailVerified === false && <div className="panel verify-banner" id="verifyBanner">
+      {u.emailVerified === false && vreq && <div className="panel verify-banner" id="verifyBanner">
         <div>
           <strong>{t('بريدك الإلكتروني غير مؤكد')}</strong>
           <p className="hint" style={{ marginTop: '6px' }}>{t('بعتنالك رسالة تأكيد على بريدك. التأكيد مش شرط للحجز، لكنه بيخليك تستعيد كلمة المرور لو نسيتها، وتستقبل رسائل الحجز.')}</p>

@@ -33,7 +33,9 @@ export function StoreProvider({ children }) {
 
   const actions = useMemo(() => ({
     refresh,
-    register(d) { return api('POST', '/api/register', { name: d.name, email: d.email, phone: d.phone, password: d.password }); },   // لا جلسة: التأكيد مطلوب أولًا
+    /* 3.7.3: التسجيل بيفتح الجلسة على طول (التأكيد اختياري). لو السيرفر رد بـ needsVerification
+       (يعني REQUIRE_EMAIL_VERIFICATION=1) بنرجّع الرد زي ما هو والصفحة بتعرض شاشة التأكيد. */
+    async register(d) { const r = await api('POST', '/api/register', { name: d.name, email: d.email, phone: d.phone, password: d.password }); if (r.needsVerification) return r; await refresh(); return r.user; },
     /* الدخول بقى خطوتين: كلمة المرور بترجّع { otpRequired, challenge } من غير جلسة،
        والجلسة بتتعمل في loginOtp لما الكود يرجع صح. لو OTP_REQUIRED=0 بترجّع المستخدم على طول. */
     async login(email, password, portal) { const r = await api('POST', '/api/login', { email, password, portal }); if (r.otpRequired) return r; await refresh(); return r.user; },

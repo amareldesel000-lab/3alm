@@ -5,7 +5,7 @@ import policy from '../../policy.json';
 
 export const POLICY = policy;
 
-export const APP_VERSION = '3.7.2';   // رقم نسخة الواجهة — بيظهر في شريط التحديث
+export const APP_VERSION = '3.7.3';   // رقم نسخة الواجهة — بيظهر في شريط التحديث
 
 export const CONFIG = {
   cancelHoursBefore: policy.freeCancellationHours,   // إلغاء مجاني واسترداد كامل قبل الموعد بهذه الساعات

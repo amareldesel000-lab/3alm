@@ -5,6 +5,7 @@
 module.exports = function createNotify(d) {
   const { db, now, mail } = d;
   const push = d.push || null;   // طبقة إشعارات المتصفح (server/push.js) — اختيارية: لو مش موجودة كل حاجة بتشتغل عادي
+  const emailverify = require('./emailverify');   // سياسة تأكيد البريد (3.7.3): اختياري افتراضيًا
   const jobs = d.jobs || null;   // المهام المجدولة (server/jobs.js) — التذكيرات محفوظة في القاعدة، مش في الذاكرة
   // جداول notifications تُنشأ في db.migrate() قبل تشغيل هذا الملف.
 
@@ -105,12 +106,14 @@ module.exports = function createNotify(d) {
     } catch (e) { return 0; }
   }
 
-  /* بريد اختياري: يُرسل فقط لو الحساب مؤكَّد والبريد مُهيأ. لا ينتظر ولا يفشل الطلب. */
+  /* بريد اختياري: يُرسل فقط لو البريد مُهيأ، والحساب مؤكَّد (أو التأكيد اختياري). لا ينتظر ولا يفشل الطلب.
+     في 3.7.3 التأكيد اختياري افتراضيًا، فالحسابات الجديدة كلها غير مؤكدة — لو قفلنا البريد عليها
+     مش هيوصل إشعار لأي حد. لما REQUIRE_EMAIL_VERIFICATION=1 يرجع الشرط القديم بالحرف. */
   async function emailTo(userId, tpl) {
     try {
       if (!mail || typeof mail.send !== 'function' || !mail.configured()) return false;
       const u = await db.one('SELECT name,email,email_verified FROM users WHERE id=?', [userId]);
-      if (!u || !u.email_verified) return false;
+      if (!u || (!u.email_verified && emailverify.required())) return false;
       const t = mail.templates.notice({ name: u.name, title: tpl.title, lines: tpl.lines, cta: tpl.cta, link: tpl.link });
       Promise.resolve(mail.send(Object.assign({ to: u.email }, t))).catch(e => console.error('[إشعارات] فشل البريد:', e && e.message));
       return true;

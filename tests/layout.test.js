@@ -50,7 +50,7 @@ ok('المجتمع في القائمة الجانبية', /navBadge\('\/communit
 ok('عنوان صفحة المجتمع', /'\/community': 'مجتمع الكورة'/.test(layout));
 ok('صفحات المجتمع بلا فهرسة', ['Community', 'MyCommunity', 'TeamPage', 'PlayerPage', 'Challenges', 'Matches', 'MatchPage', 'CommunityMessages']
   .every(f => /robots="noindex,nofollow"/.test(R('frontend/src/pages/' + f + '.jsx'))));
-ok('رقم النسخة اترفع', /APP_VERSION = '3\.7\.2'/.test(R('frontend/src/config.js')));
+ok('رقم النسخة اترفع', /APP_VERSION = '3\.7\.3'/.test(R('frontend/src/config.js')));
 
 /* مفيش مسافة أفقية زايدة في ملفات الستايل على الموبايل: ممنوع width ثابت أكبر من 360px */
 const fixed = [...all.matchAll(/(?<!max-)(?<!min-)(?<![-\w])width:\s*(\d{3,})px/g)].map(m => +m[1]).filter(n => n > 360);

@@ -14,6 +14,9 @@
      8. OTP_REQUIRED=0 بيرجّع الدخول بكلمة المرور فقط زي 3.6.0.
    التشغيل: node --no-warnings tests/login-otp.test.js
    ========================================================================== */
+/* 3.7.3: الخطوة دي بتفترض إن البريد غير المؤكد مش بيدخل، فبنشغّلها بوضع 3.7.2
+   (REQUIRE_EMAIL_VERIFICATION=1). الوضع الافتراضي الجديد في tests/verify-optional.test.js */
+process.env.REQUIRE_EMAIL_VERIFICATION = '1';
 const { spawn } = require('child_process'), http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const { DatabaseSync } = require('./sqlite-shim');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), '3alm-otp-')), PORT = 3700 + Math.floor(Math.random() * 400), B = 'http://localhost:' + PORT;

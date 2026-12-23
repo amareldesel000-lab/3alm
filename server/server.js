@@ -26,6 +26,8 @@ if (storage.driver === 'local') fs.mkdirSync(UPLOADS, { recursive: true });
 
 /* البريد والرسائل: بدون إعدادات لا يفشل شيء، الرسائل تُطبع في السجل فقط */
 const mail = require('./mail'), sms = require('./sms'), google = require('./google');
+/* سياسة تأكيد البريد (3.7.3): اختياري افتراضيًا، ومطلوب بس لو REQUIRE_EMAIL_VERIFICATION=1 */
+const emailverify = require('./emailverify');
 
 const TYPES = { '11': ['Stadium 11', 22], '7': ['7-a-Side', 14], '5': ['5-a-Side', 10], indoor: ['Indoor', 10] };
 const now = () => Date.now();
@@ -545,10 +547,17 @@ async function api(req, res, url) {
     const h = await hashPw(b.password), email = b.email.trim().toLowerCase();
     try {
       const id = (await db.run("INSERT INTO users(name,email,phone,role,pass_hash,created_at,email_verified) VALUES(?,?,?,'user',?,?,0)", [b.name.trim(), email, b.phone.trim(), h, now()])).insertId;
-      fire(sendVerifyEmail({ id, name: b.name.trim(), email }, req), 'تحقق البريد');   // رسالة الترحيب والتأكيد
-      /* لا نفتح جلسة هنا: الحساب لازم يأكد بريده الأول (تأكيد البريد شرط للدخول) */
-      return send(res, 201, { user: pubUser({ id, name: b.name.trim(), email, phone: b.phone.trim(), role: 'user', email_verified: 0 }), needsVerification: true,
-        message: 'تم إنشاء الحساب. بعتنالك لينك تأكيد على بريدك — لازم تضغط عليه قبل ما تسجّل الدخول.' });
+      const fresh = { id, name: b.name.trim(), email, phone: b.phone.trim(), role: 'user', email_verified: 0 };
+      /* التأكيد مطلوب (REQUIRE_EMAIL_VERIFICATION=1): زي 3.7.2 بالحرف — رسالة تأكيد، ومفيش جلسة. */
+      if (emailverify.required()) {
+        fire(sendVerifyEmail(fresh, req), 'تحقق البريد');   // رسالة الترحيب والتأكيد
+        return send(res, 201, { user: pubUser(fresh), needsVerification: true, verificationRequired: true,
+          message: 'تم إنشاء الحساب. بعتنالك لينك تأكيد على بريدك — لازم تضغط عليه قبل ما تسجّل الدخول.' });
+      }
+      /* التأكيد اختياري (الافتراضي في 3.7.3): الحساب بيدخل على طول. مفيش رسالة بتتبعت لوحدها —
+         اللينك متاح من «حسابي» لو المستخدم حب يأكد بريده. */
+      return send(res, 201, { user: pubUser(fresh), needsVerification: false, verificationRequired: false,
+        message: 'تم إنشاء حسابك وتسجيل دخولك.' }, { 'Set-Cookie': await startSession(res, id) });
     } catch (e) { if (e.code === 'ER_DUP_ENTRY' || /UNIQUE|DUP/i.test(e.message)) throw new HttpError(409, 'هذا البريد الإلكتروني مسجّل بالفعل', 'email'); throw e; }
   }
   if (m === 'POST' && p === '/api/login') {
@@ -558,8 +567,8 @@ async function api(req, res, url) {
     const okPw = await checkPw(String(b.password || ''), u ? u.pass_hash : DUMMY_HASH);
     if (!u || !okPw) throw new HttpError(401, 'البريد الإلكتروني أو كلمة المرور غير صحيحة');
     if (u.status !== 'active') throw new HttpError(403, 'تم إيقاف هذا الحساب، تواصل مع إدارة المنصة');
-    /* تأكيد البريد شرط للدخول — لا تصل هذه الرسالة إلا بكلمة مرور صحيحة */
-    if (!u.email_verified) throw new HttpError(403, 'لازم تأكد بريدك الأول. بعتنالك لينك تأكيد على بريدك الإلكتروني — اضغط عليه وبعدها سجّل الدخول. لو مش لاقيه، ابعت رسالة جديدة من هنا.', 'email', { needVerify: true, email: u.email });
+    /* تأكيد البريد شرط للدخول بس لما REQUIRE_EMAIL_VERIFICATION=1 — لا تصل هذه الرسالة إلا بكلمة مرور صحيحة */
+    if (emailverify.required() && !u.email_verified) throw new HttpError(403, 'لازم تأكد بريدك الأول. بعتنالك لينك تأكيد على بريدك الإلكتروني — اضغط عليه وبعدها سجّل الدخول. لو مش لاقيه، ابعت رسالة جديدة من هنا.', 'email', { needVerify: true, email: u.email });
     if (b.portal === 'owner' && u.role !== 'owner') throw new HttpError(403, 'هذا الحساب ليس حساب صاحب ملعب');
     /* من هنا: كلمة المرور صح، لكن مفيش جلسة لسه. كود على البريد، والجلسة بتتعمل في /api/auth/login/otp. */
     if (loginotp.enabled()) {
@@ -597,7 +606,7 @@ async function api(req, res, url) {
     if (u) {
       if (u.status !== 'active') throw new HttpError(403, 'تم إيقاف هذا الحساب، تواصل مع إدارة المنصة');
       /* حسابات المسؤول وأصحاب الملاعب لا يدخلها جوجل إلا لو بريدها مؤكد أصلًا */
-      if ((u.role === 'admin' || u.role === 'owner') && !u.email_verified)
+      if (emailverify.required() && (u.role === 'admin' || u.role === 'owner') && !u.email_verified)
         throw new HttpError(403, 'هذا الحساب مهم ولسه بريده غير مؤكد. سجّل بكلمة المرور الأول، وبعدين تقدر تدخل بجوجل.');
       if (!u.email_verified) await db.run('UPDATE users SET email_verified=1 WHERE id=?', [u.id]);
     } else {
@@ -614,7 +623,7 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true }, { 'Set-Cookie': 'sid=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' });
   }
   /* ---------- تأكيد البريد الإلكتروني ---------- */
-  if (m === 'GET' && p === '/api/auth/config') return send(res, 200, { email: mail.configured(), sms: sms.configured(), google: google.configured(), googleClientId: google.configured() ? google.clientId() : '' });
+  if (m === 'GET' && p === '/api/auth/config') return send(res, 200, { email: mail.configured(), sms: sms.configured(), google: google.configured(), googleClientId: google.configured() ? google.clientId() : '', verificationRequired: emailverify.required() });
   if (m === 'POST' && p === '/api/auth/verify-email') {
     if (limited('vmail:' + ip, 30, 900000)) throw new HttpError(429, 'محاولات كثيرة، حاول لاحقًا');
     const b = await readBody(req, 2000), row = await findToken(b.token, 'verify');
@@ -1328,7 +1337,10 @@ bootstrap().then(() => server.listen(PORT, () => {
   console.log('[الإشعارات] التذكير قبل المباراة كل ' + Math.round(notify.TICK_MS / 60000) + ' دقيقة');
   console.log('3ALM ELSHABAB يعمل على http://localhost:' + PORT);
   console.log('[البريد] ' + mail.status());
+  console.log('[تأكيد البريد] ' + emailverify.status());
   console.log('[الدخول] ' + loginotp.status());
-  if (loginotp.enabled() && !mail.configured()) console.error('[الدخول] تحذير: كود التحقق مفعّل والبريد مش متظبط — مفيش حد هيقدر يسجّل الدخول. اضبط البريد أو حط OTP_REQUIRED=0.');
+  /* 3.7.3: لو البريد مش مضبوط، خطوة الكود بتتخطّى بدل ما تقفل الدخول على الكل */
+  if (process.env.OTP_REQUIRED && !/^(0|false|off|no)$/i.test(String(process.env.OTP_REQUIRED).trim()) && !mail.configured())
+    console.error('[الدخول] تحذير: OTP_REQUIRED مطلوب لكن إرسال البريد مش مضبوط — تم تخطّي كود التحقق، والدخول بكلمة المرور فقط لحد ما البريد يشتغل.');
   console.log('[SMS] ' + sms.status());
 })).catch(e => { console.error(e); process.exit(1); });

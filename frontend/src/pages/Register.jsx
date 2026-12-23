@@ -13,16 +13,16 @@ const RULES = { name: [R.required, R.min(3)], email: [R.required, R.email], phon
 export default function Register() {
   const { t } = useI18n();
   const { me, register, resendVerification, googleLogin, authConfig } = useStore();
-  const [gcfg, setGcfg] = useState({ on: false, id: '' });
+  const [gcfg, setGcfg] = useState({ on: false, id: '', vreq: false });
   const [gFail, setGFail] = useState(false);
   const [sp] = useSearchParams();
   const navigate = useNavigate();
   const v = useValidation(RULES, true);
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(null);          // { email, password } بعد إنشاء الحساب (قبل تأكيد البريد)
+  const [sent, setSent] = useState(null);          // { email, password } — بس لو السيرفر طلب تأكيد البريد (REQUIRE_EMAIL_VERIFICATION=1)
   const [rs, setRs] = useState({ busy: false, note: '' });
   const [initialMe] = useState(me);
-  useEffect(() => { authConfig().then(c => { if (c && c.google && c.googleClientId) setGcfg({ on: true, id: c.googleClientId }); }).catch(() => {}); }, []); // eslint-disable-line
+  useEffect(() => { authConfig().then(c => { if (c) setGcfg({ on: !!(c.google && c.googleClientId), id: c.googleClientId || '', vreq: !!c.verificationRequired }); }).catch(() => {}); }, []); // eslint-disable-line
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
   const dest = u => safeNext(sp.get('next')) || (u && u.role === 'owner' ? '/owner-dashboard' : '/');
@@ -34,8 +34,11 @@ export default function Register() {
     if (!r.ok) { v.message('err', 'يرجى تصحيح الحقول المحددة'); return; }
     setBusy(true);
     try {
-      await register(r.data);
-      setSent({ email: r.data.email.trim(), password: r.data.password });   // التأكيد مطلوب قبل الدخول، فلا جلسة الآن
+      const u = await register(r.data);
+      /* 3.7.3: الحساب بيدخل على طول. شاشة التأكيد بتظهر بس لو السيرفر طلبها. */
+      if (u && u.needsVerification) { setSent({ email: r.data.email.trim(), password: r.data.password }); return; }
+      v.message('ok', 'تم إنشاء حسابك وتسجيل دخولك، جارٍ التحويل...');
+      timer.current = setTimeout(() => navigate(dest(u)), 700);
     } catch (err) { v.serverError(err); setBusy(false); }
   }
 
@@ -74,7 +77,7 @@ export default function Register() {
         <p className="section-label">Join us</p><h1 className="section-title" style={{ marginBottom: '20px' }}>{t('إنشاء حساب جديد')}</h1>
         <form id="registerForm" ref={v.ref} className="form-stack" noValidate onSubmit={submit}>
           <Field v={v} name="name" label="الاسم الكامل" id="rname"><input id="rname" name="name" autoComplete="name" placeholder={t('مثال: أحمد محمد')} {...v.input('name')} /></Field>
-          <Field v={v} name="email" label="البريد الإلكتروني" id="remail"><input id="remail" name="email" type="email" autoComplete="email" dir="ltr" placeholder="name@example.com" {...v.input('email')} /><span className="hint">{t('هنبعتلك رسالة تأكيد على البريد ده، ولازم تأكدها قبل الدخول.')}</span></Field>
+          <Field v={v} name="email" label="البريد الإلكتروني" id="remail"><input id="remail" name="email" type="email" autoComplete="email" dir="ltr" placeholder="name@example.com" {...v.input('email')} /><span className="hint">{t(gcfg.vreq ? 'هنبعتلك رسالة تأكيد على البريد ده، ولازم تأكدها قبل الدخول.' : 'مش لازم تأكد البريد عشان تدخل — لو حبيت تأكده، اللينك موجود في صفحة حسابك.')}</span></Field>
           <Field v={v} name="phone" label="رقم الموبايل" id="rphone"><input id="rphone" name="phone" type="tel" autoComplete="tel" dir="ltr" placeholder="01012345678" {...v.input('phone')} /></Field>
           <Field v={v} name="password" label="كلمة المرور" id="rpass"><input id="rpass" name="password" type="password" autoComplete="new-password" dir="ltr" {...v.input('password')} /><span className="hint">{t('8 أحرف على الأقل، وبها حرف كبير وحرف صغير ورقم.')}</span></Field>
           <Field v={v} name="confirm" label="تأكيد كلمة المرور" id="rpass2"><input id="rpass2" name="confirm" type="password" autoComplete="new-password" dir="ltr" {...v.input('confirm')} /></Field>

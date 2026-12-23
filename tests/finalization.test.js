@@ -12,13 +12,13 @@ const config = R('frontend/src/config.js');
 const sw = R('frontend/public/sw.js');
 
 /* ---------- 1. الأرقام متطابقة في كل الملفات ---------- */
-const V = '3.7.2';
-ok('نسخة الجذر 3.7.2', pkg.version === V, pkg.version);
-ok('نسخة الواجهة 3.7.2', fpkg.version === V, fpkg.version);
-ok('APP_VERSION في config.js 3.7.2', new RegExp("APP_VERSION = '" + V + "'").test(config));
+const V = '3.7.3';
+ok('نسخة الجذر 3.7.3', pkg.version === V, pkg.version);
+ok('نسخة الواجهة 3.7.3', fpkg.version === V, fpkg.version);
+ok('APP_VERSION في config.js 3.7.3', new RegExp("APP_VERSION = '" + V + "'").test(config));
 ok('package-lock متزامن مع الجذر', JSON.parse(R('package-lock.json')).version === V);
 ok('frontend/package-lock متزامن', JSON.parse(R('frontend/package-lock.json')).version === V);
-ok('كاش عامل الخدمة اتغيّر مع النسخة', /3alm-sw-v10/.test(sw) && !/3alm-sw-v8/.test(sw));
+ok('كاش عامل الخدمة اتغيّر مع النسخة', /3alm-sw-v11/.test(sw) && !/3alm-sw-v10/.test(sw));
 ok('مفيش 3.4.0 فاضل في ملفات الإصدار', !/"version": "3\.4\.0"/.test(R('package.json')) && !/"version": "3\.0\.0"/.test(R('frontend/package.json')));
 
 /* ---------- 2. الشاشة الواقفة على «جارٍ التحميل…» (الخطأ الأساسي) ---------- */

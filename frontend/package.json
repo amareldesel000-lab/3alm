@@ -1,6 +1,6 @@
 {
   "name": "3alm-elshabab-frontend",
-  "version": "3.7.2",
+  "version": "3.7.3",
   "private": true,
   "type": "module",
   "description": "واجهة React (Vite) لمنصة حجز ملاعب سوهاج — تتصل بالخادم الأصلي (server/server.js) ويقدّمها الخادم نفسه بعد npm run build",
